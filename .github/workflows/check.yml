@@ -14,7 +14,7 @@ jobs:
       - name: the worked example's JSON passes the v0.1.3 schema
         run: |
           pip install "jsonschema[format]>=4.21"
-          curl -fsSL https://raw.githubusercontent.com/almma-ai/delegation-charter/8fedd9d154df26aa595b9c1987bcbe4f5024e842/schema/charter-0.1.3.schema.json -o schema.json
+          curl -fsSL https://raw.githubusercontent.com/almma-ai/delegation-charter/5e50e52fae7337ab7a7c817c5883ff4b32b7a4e5/schema/charter-0.1.3.schema.json -o schema.json
           python - <<'PY'
           import json, sys
           from jsonschema import Draft202012Validator, FormatChecker
