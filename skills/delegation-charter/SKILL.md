@@ -47,7 +47,12 @@ Ask which of these the owner has:
 When the interview is done, or whenever the owner asks, produce two things:
 
 1. **The readable charter**, laid out as in the template below, so anyone can read it in a minute. Where your platform can show documents beside the chat (an artifact or canvas), put it there.
-2. **The charter as JSON** in the specification's machine-readable form (`"spec": "delegation-charter/0.1.3"`), with `"state": "draft"` unless the owner has activated it.
+2. **The charter as JSON** in the specification's machine-readable form (`"spec": "delegation-charter/0.1.3"`), with `"state": "draft"` unless the owner has activated it. Use exactly these values:
+   - people as identities: `user:<id>`, `role:<name>`, `group:<name>` or `team:<name>`;
+   - `enforcement`: `enforced` or `instructed`; `access`: `read`, `write` or `irreversible`;
+   - `trigger`: `out_of_scope`, `never_do_match`, `missing_required_input`, `irreversible_action`, `action_found_wrong`;
+   - `action`: `hand_off`, `ask_requester`, `draft_only`, `notify_and_continue`, `hold_for_approval`, `notify_with_record`;
+   - `activation.type`: `approved` or `self_declared`; `constraints.irreversible_actions`: `require_approval`.
 
 Then list anything still missing. Also offer the never-do list and the escalation rules in plain language that the owner can paste into the agent's own instructions, and say clearly that instructions guide the model but do not enforce anything. Only a platform that blocks the tool enforces an item.
 
