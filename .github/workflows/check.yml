@@ -1,0 +1,25 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: the skill carries exactly the agent's instructions
+        run: python scripts/build_skill.py --check
+      - name: the worked example's JSON passes the v0.1.3 schema
+        run: |
+          pip install "jsonschema[format]>=4.21"
+          curl -fsSL https://raw.githubusercontent.com/almma-ai/delegation-charter/8fedd9d154df26aa595b9c1987bcbe4f5024e842/schema/charter-0.1.3.schema.json -o schema.json
+          python - <<'PY'
+          import json, sys
+          from jsonschema import Draft202012Validator, FormatChecker
+          v = Draft202012Validator(json.load(open("schema.json")), format_checker=FormatChecker())
+          errs = list(v.iter_errors(json.load(open("examples/estimate-intake.charter.json"))))
+          for e in errs: print(list(e.absolute_path), e.message)
+          sys.exit(1 if errs else 0)
+          PY
