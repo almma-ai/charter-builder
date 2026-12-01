@@ -8,7 +8,7 @@ Software can propose most of a charter. Only a person can decide who answers for
 
 | Where | How |
 | --- | --- |
-| LibreChat, including AlmmaGPT and any LibreChat deployment | Create one agent with [INSTRUCTIONS.md](INSTRUCTIONS.md) as its instructions: [librechat/SETUP.md](librechat/SETUP.md) |
+| LibreChat, including AlmmaGPT and any LibreChat deployment or fork | Create one agent from [librechat/charter-builder.agent.json](librechat/charter-builder.agent.json), in the Agent Builder or through the Agent Management API: [librechat/SETUP.md](librechat/SETUP.md) |
 | Assistants that load skills | [skills/delegation-charter/SKILL.md](skills/delegation-charter/SKILL.md) |
 | Anywhere else | Paste [INSTRUCTIONS.md](INSTRUCTIONS.md) as a custom assistant's instructions |
 
@@ -24,7 +24,7 @@ It starts from whatever the owner has: a draft from [librechat-charter-diagnosti
 
 ## Neutral by design
 
-The builder follows the open specification and works with any registry that implements it, not only Almma's. INSTRUCTIONS.md is the single source of the text: `python scripts/build_skill.py` regenerates the skill from it, and CI fails if the two drift apart.
+The builder follows the open specification and works with any registry that implements it, not only Almma's. INSTRUCTIONS.md is the single source of the text: `python scripts/build_skill.py` regenerates the skill and the LibreChat agent file from it, and CI fails if they drift apart.
 
 ## License
 

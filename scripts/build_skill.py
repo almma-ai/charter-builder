@@ -1,11 +1,15 @@
-"""Build skills/delegation-charter/SKILL.md from INSTRUCTIONS.md, or check it is in sync.
+"""Build the skill and the LibreChat agent file from INSTRUCTIONS.md, or check they are in sync.
 
 Usage: python scripts/build_skill.py [--check]
 
-INSTRUCTIONS.md is the one source: the LibreChat agent pastes it as its
-instructions, and the skill wraps the same text with the frontmatter that
-skill-based assistants read. Nothing here touches the network.
+INSTRUCTIONS.md is the one source. It becomes:
+  skills/delegation-charter/SKILL.md         the same text, with skill frontmatter
+  librechat/charter-builder.agent.json       a LibreChat agent definition, without
+                                             provider and model (each deployment
+                                             chooses its own)
+Nothing here touches the network.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -18,15 +22,46 @@ description: Help the owner of an AI agent write its Delegation Charter (spec v0
 """
 
 
-def build() -> str:
-    return FRONT + (ROOT / "INSTRUCTIONS.md").read_text(encoding="utf-8")
+AGENT = {
+    "name": "Charter Builder",
+    "description": "Writes the Delegation Charter for one of your agents: who answers for it, what it must never do, and when it stops.",
+    "category": "general",
+    "conversation_starters": [
+        "I have a draft charter from the diagnostic",
+        "Help me write a charter for my agent",
+        "Review this charter",
+    ],
+    "tools": [],
+}
 
+
+def instructions() -> str:
+    return (ROOT / "INSTRUCTIONS.md").read_text(encoding="utf-8")
+
+
+def build_skill() -> str:
+    return FRONT + instructions()
+
+
+def build_agent() -> str:
+    agent = dict(AGENT)
+    agent["instructions"] = instructions()
+    return json.dumps(agent, ensure_ascii=False, indent=2) + "\n"
+
+
+OUTPUTS = {
+    ROOT / "skills" / "delegation-charter" / "SKILL.md": build_skill,
+    ROOT / "librechat" / "charter-builder.agent.json": build_agent,
+}
 
 if __name__ == "__main__":
-    target = ROOT / "skills" / "delegation-charter" / "SKILL.md"
     if "--check" in sys.argv:
-        ok = target.exists() and target.read_text(encoding="utf-8") == build()
-        print("in sync" if ok else "SKILL.md is out of sync: run python scripts/build_skill.py")
-        sys.exit(0 if ok else 1)
-    target.write_text(build(), encoding="utf-8")
-    print(f"wrote {target.relative_to(ROOT)}")
+        stale = [p for p, f in OUTPUTS.items() if not p.exists() or p.read_text(encoding="utf-8") != f()]
+        for p in stale:
+            print(f"{p.relative_to(ROOT)} is out of sync: run python scripts/build_skill.py")
+        if not stale:
+            print("in sync")
+        sys.exit(1 if stale else 0)
+    for p, f in OUTPUTS.items():
+        p.write_text(f(), encoding="utf-8")
+        print(f"wrote {p.relative_to(ROOT)}")
